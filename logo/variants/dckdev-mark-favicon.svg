@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>dckdev</title><g transform="translate(-17.18 -32.75) scale(1.011)">
+  
+  <!-- Master carré : le monogramme est centré verticalement pour les icônes et les avatars. -->
+  <g fill="#000" transform="translate(0 16)">
+    <path fill-rule="evenodd" d="
+      M22,164 A78,78 0 1 0 178,164 A78,78 0 1 0 22,164 Z
+      M70,164 A30,30 0 1 0 130,164 A30,30 0 1 0 70,164 Z"/>
+    <rect x="156" y="44" width="48" height="192"/>
+    <path d="M185.2,156.0 L154.8,124.0 L234.8,48.0 L265.2,80.0 Z"/>
+    <path d="M185.2,124.0 L154.8,156.0 L234.8,232.0 L265.2,200.0 Z"/>
+  </g>
+</g></svg>

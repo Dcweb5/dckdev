@@ -1,0 +1,36 @@
+# DCKDEV
+
+> Studio digital et intelligence artificielle. DCKDEV conçoit des sites web, des applications, des chatbots, des tunnels de vente, du contenu et des automatisations IA pour les entreprises.
+
+## Services
+
+- Création de sites web et de boutiques en ligne
+- Applications web et mobiles sur mesure
+- Chatbots et connexions à l’intelligence artificielle
+- Tunnels de vente et acquisition de prospects
+- Création de contenu et gestion des réseaux sociaux assistées par l’IA
+- Automatisation et gestion d’entreprise avec l’IA
+
+## Devis et rendez-vous
+
+- /onboarding.html : formulaire de qualification (besoin, budget, coordonnées, rendez-vous visio ou devis par e-mail)
+
+## Références
+
+- /references.html : modèles consultables en plein écran (application Le Comptoir, expérience KAWA en scroll 3D, tableau de bord Jarvis, tableau de bord logistique LogiTrack)
+
+## Informations légales
+
+- /politique-de-confidentialite.html : données du site et du chatbot
+- /conditions-generales.html : conditions générales
+- /conditions-utilisation-applications.html : conditions des applications éditées par DCKDEV
+- /confidentialite-applications.html : confidentialité des applications
+- /politique-cookies.html : cookies et consentement
+
+## Contact
+
+Les demandes de projet passent par l’agent Chris, le formulaire Devis & rendez-vous, ou par les liens WhatsApp, email et Telegram disponibles sur le site.
+
+## Notes
+
+Le site est une vitrine de présentation. Les offres sont modulaires et commencent par un audit du besoin. Les tarifs et les coordonnées exactes sont communiqués directement par DCKDEV.

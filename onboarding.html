@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f3ef" />
+    <meta name="description" content="Demandez un devis et réservez un rendez-vous visio avec DCKDEV en quelques étapes, sans passer par le chatbot." />
+    <title>Devis & rendez-vous — DCKDEV</title>
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="stylesheet" data-consent="external" data-consent-href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="styles.css?v=21" />
+    <script defer src="site-config.js?v=2"></script>
+    <script defer src="cookie-consent.js?v=1"></script>
+    <script defer src="shared.js?v=1"></script>
+    <script defer src="chat-widget.js?v=2"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+
+    <header class="site-header" id="top">
+      <a class="wordmark" href="index.html">
+        <span class="wordmark-mark" aria-hidden="true">D</span>
+        <span>DCK<span class="wordmark-accent">DEV</span></span>
+        <span class="visually-hidden">— retour à l’accueil</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Ouvrir le menu">
+        <span></span><span></span>
+      </button>
+      <nav class="nav-pill" id="site-nav" aria-label="Navigation principale">
+        <a class="nav-link" href="index.html">Accueil</a>
+        <a class="nav-link" href="index.html#sec-web">Expertises</a>
+        <a class="nav-link" href="index.html#sec-orbit">Écosystème</a>
+        <a class="nav-link" href="references.html">Références</a>
+        <a class="nav-link is-active" href="onboarding.html" aria-current="page">Devis</a>
+        <a class="nav-link" href="index.html#sec-offres">Offres</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Activer le mode sombre" aria-pressed="false">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.1A8.6 8.6 0 0 1 8.9 3.6 8.7 8.7 0 1 0 20.4 15.1Z" /></svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+        </button>
+        <a class="button button-small button-dark" href="index.html#sec-offres">Voir les offres <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="main" class="onboarding-main">
+      <div class="onboarding-shell">
+        <header class="onboarding-head">
+          <p class="section-index"><span>Devis &amp; rendez-vous</span> Sans passer par le chat</p>
+          <h1>Parlons de votre projet.<br /><em>En 2 minutes.</em></h1>
+          <p class="onboarding-lead">Décrivez votre besoin, votre budget et vos coordonnées. Nous revenons vers vous avec une piste concrète, ou nous réservons directement un échange de 20 minutes en visio.</p>
+          <div class="onboarding-progress" id="onboarding-progress" aria-label="Progression">
+            <span class="is-on" data-step-dot="1">01</span>
+            <span data-step-dot="2">02</span>
+            <span data-step-dot="3">03</span>
+            <span data-step-dot="4">04</span>
+          </div>
+        </header>
+
+        <div class="onboarding-layout">
+          <form class="onboarding-form" id="onboarding-form" novalidate>
+            <input class="visually-hidden" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="onboarding-steps" id="onboarding-steps">
+              <fieldset class="onboarding-step is-active" data-step="1">
+                <legend><span>01</span> Votre besoin</legend>
+                <p class="onboarding-hint">Choisissez ce qui se rapproche le plus de votre projet.</p>
+                <div class="onboarding-options onboarding-options-grid">
+                  <label class="onboarding-option"><input type="radio" name="project_type" value="Site web / e-commerce" required /><span><b>Site web</b><small>Vitrine, e-commerce, refonte</small></span></label>
+                  <label class="onboarding-option"><input type="radio" name="project_type" value="Application web / mobile" /><span><b>Application</b><small>Web, mobile, SaaS</small></span></label>
+                  <label class="onboarding-option"><input type="radio" name="project_type" value="Community manager IA" /><span><b>Community manager IA</b><small>Contenu et réseaux sociaux</small></span></label>
+                  <label class="onboarding-option"><input type="radio" name="project_type" value="Chatbot IA" /><span><b>Chatbot IA</b><small>Assistant et support client</small></span></label>
+                  <label class="onboarding-option"><input type="radio" name="project_type" value="Automatisation IA" /><span><b>Automatisation IA</b><small>Relances, workflows, agents IA</small></span></label>
+                  <label class="onboarding-option"><input type="radio" name="project_type" value="Tunnel de vente" /><span><b>Tunnel de vente</b><small>Prospection et conversion</small></span></label>
+                </div>
+                <label class="onboarding-field">Décrivez votre idée en quelques mots <span>optionnel</span>
+                  <textarea name="need" rows="3" maxlength="3000" placeholder="Ex. Je veux automatiser mes relances et publier sur les réseaux."></textarea>
+                </label>
+                <div class="onboarding-field">
+                  <span class="onboarding-label">Avez-vous déjà un site ?</span>
+                  <div class="onboarding-inline-options">
+                    <label><input type="radio" name="has_website" value="oui" /> Oui</label>
+                    <label><input type="radio" name="has_website" value="non" /> Non</label>
+                    <label><input type="radio" name="has_website" value="inconnu" checked /> Je ne sais pas encore</label>
+                  </div>
+                </div>
+                <div class="onboarding-actions"><span></span><button class="button button-primary" type="button" data-next-step>Continuer <span aria-hidden="true">→</span></button></div>
+              </fieldset>
+
+              <fieldset class="onboarding-step" data-step="2" hidden>
+                <legend><span>02</span> Budget et délai</legend>
+                <p class="onboarding-hint">Un ordre de grandeur suffit : le budget final se précise après l’échange.</p>
+                <div class="onboarding-field">
+                  <span class="onboarding-label">Budget indicatif</span>
+                  <div class="onboarding-options onboarding-options-grid onboarding-budget-grid">
+                    <label class="onboarding-option"><input type="radio" name="budget" value="Moins de 150 000 FCFA" required /><span><b>Moins de 150 000 FCFA</b><small>Première mise en ligne</small></span></label>
+                    <label class="onboarding-option"><input type="radio" name="budget" value="150 000 – 400 000 FCFA" /><span><b>150 000 – 400 000 FCFA</b><small>Projet structuré</small></span></label>
+                    <label class="onboarding-option"><input type="radio" name="budget" value="400 000 – 1 000 000 FCFA" /><span><b>400 000 – 1 000 000 FCFA</b><small>Plateforme complète</small></span></label>
+                    <label class="onboarding-option"><input type="radio" name="budget" value="Plus de 1 000 000 FCFA" /><span><b>Plus de 1 000 000 FCFA</b><small>Projet ambitieux</small></span></label>
+                    <label class="onboarding-option"><input type="radio" name="budget" value="À définir ensemble" /><span><b>À définir ensemble</b><small>Je souhaite être conseillé</small></span></label>
+                  </div>
+                </div>
+                <div class="onboarding-field">
+                  <label class="onboarding-label" for="timeline">Quand aimeriez-vous démarrer ?</label>
+                  <select id="timeline" name="timeline">
+                    <option value="">Choisir un délai</option>
+                    <option value="Dès que possible">Dès que possible</option>
+                    <option value="Sous 1 mois">Sous 1 mois</option>
+                    <option value="Dans 1 à 3 mois">Dans 1 à 3 mois</option>
+                    <option value="Plus tard">Plus tard</option>
+                  </select>
+                </div>
+                <div class="onboarding-actions"><button class="button button-ghost" type="button" data-prev-step>← Retour</button><button class="button button-primary" type="button" data-next-step>Continuer <span aria-hidden="true">→</span></button></div>
+              </fieldset>
+
+              <fieldset class="onboarding-step" data-step="3" hidden>
+                <legend><span>03</span> Vos coordonnées</legend>
+                <p class="onboarding-hint">Pour vous répondre personnellement, sans spam.</p>
+                <div class="onboarding-fields">
+                  <label class="onboarding-field">Nom complet<input name="name" type="text" maxlength="100" autocomplete="name" required /></label>
+                  <label class="onboarding-field">E-mail professionnel<input name="email" type="email" maxlength="160" autocomplete="email" required /></label>
+                  <label class="onboarding-field">Téléphone / WhatsApp <span>optionnel</span><input name="phone" type="tel" maxlength="40" autocomplete="tel" /></label>
+                  <label class="onboarding-field">Entreprise <span>optionnel</span><input name="company" type="text" maxlength="120" autocomplete="organization" /></label>
+                </div>
+                <div class="onboarding-actions"><button class="button button-ghost" type="button" data-prev-step>← Retour</button><button class="button button-primary" type="button" data-next-step>Continuer <span aria-hidden="true">→</span></button></div>
+              </fieldset>
+
+              <fieldset class="onboarding-step" data-step="4" hidden>
+                <legend><span>04</span> Votre prochaine étape</legend>
+                <p class="onboarding-hint">Choisissez votre préférence : un échange ou un devis par e-mail.</p>
+                <div class="onboarding-options onboarding-options-grid">
+                  <label class="onboarding-option"><input type="radio" name="next_step" value="meeting" checked /><span><b>Rendez-vous visio</b><small>20 minutes · Google Meet</small></span></label>
+                  <label class="onboarding-option"><input type="radio" name="next_step" value="quote" /><span><b>Devis par e-mail</b><small>Réponse personnalisée</small></span></label>
+                </div>
+                <div class="onboarding-slot" id="appointment-fields">
+                  <div class="onboarding-fields">
+                    <label class="onboarding-field">Date souhaitée<input id="slot-date" name="slot_date" type="date" required /></label>
+                    <label class="onboarding-field">Heure (Douala)<select id="slot-time" name="slot_time"><option value="">Choisir un créneau</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option></select></label>
+                  </div>
+                  <p class="onboarding-hint">Visio Google Meet · 20 min · le lien vous sera confirmé par e-mail.</p>
+                </div>
+                <label class="onboarding-consent"><input type="checkbox" name="consent" required /> <span>J’accepte la <a href="politique-de-confidentialite.html">politique de confidentialité</a> et le traitement de ma demande.</span></label>
+                <div class="onboarding-actions"><button class="button button-ghost" type="button" data-prev-step>← Retour</button><button class="button button-primary" id="onboarding-submit" type="submit">Envoyer ma demande <span aria-hidden="true">↗</span></button></div>
+                <p class="onboarding-form-status" id="onboarding-form-status" role="status" aria-live="polite"></p>
+              </fieldset>
+            </div>
+          </form>
+
+          <aside class="onboarding-aside" aria-label="Informations sur la demande">
+            <div class="onboarding-panel">
+              <p class="preview-label">Ce qui se passe ensuite</p>
+              <ol class="onboarding-steps-list">
+                <li><b>01</b><span>Je lis votre demande et je vous recommande la bonne solution.</span></li>
+                <li><b>02</b><span>Nous fixons le rendez-vous ou je vous envoie le devis.</span></li>
+                <li><b>03</b><span>Vous validez la suite, sans engagement.</span></li>
+              </ol>
+            </div>
+            <div class="onboarding-panel">
+              <p class="preview-label">Vous préférez parler ?</p>
+              <p>Le chat Chris est disponible en bas à droite sur toutes les pages. Vous pouvez aussi nous écrire directement.</p>
+              <div class="onboarding-contact-links">
+                <a href="#" data-contact="email">E-mail ↗</a>
+                <a href="#" data-contact="telegram">Telegram ↗</a>
+                <a href="#" data-contact="whatsapp">WhatsApp ↗</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="onboarding-success" id="onboarding-success" aria-live="polite" hidden>
+          <p class="preview-label">Demande enregistrée</p>
+          <h2>Merci, c’est envoyé.</h2>
+          <p id="onboarding-success-message">Nous revenons vers vous rapidement.</p>
+          <div class="onboarding-success-actions">
+            <a class="button button-primary" href="references.html">Voir les modèles <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="index.html">Retour à l’accueil</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-top"><a class="wordmark footer-wordmark" href="index.html"><span class="wordmark-mark" aria-hidden="true">D</span><span>DCK<span class="wordmark-accent">DEV</span></span></a><p>Des systèmes digitaux<br />qui font avancer les idées.</p><a class="footer-top-link" href="#top">Retour en haut ↑</a></div>
+      <div class="footer-bottom"><span>© <span id="current-year"></span> DCKDEV</span><span>Stratégie · Création · Intelligence</span><span>Informations légales</span></div>
+      <nav class="footer-legal" aria-label="Informations légales">
+        <span class="footer-legal-label">Informations légales</span>
+        <a href="politique-de-confidentialite.html">Politique de confidentialité</a>
+        <a href="conditions-generales.html">Conditions générales</a>
+        <a href="conditions-utilisation-applications.html">Conditions d’utilisation des applications</a>
+        <a href="confidentialite-applications.html">Confidentialité des applications</a>
+        <a href="politique-cookies.html">Politique cookies</a>
+        <button type="button" data-cookie-settings>Gérer les cookies</button>
+      </nav>
+    </footer>
+
+    <script>
+      (() => {
+        const form = document.querySelector("#onboarding-form");
+        const steps = [...document.querySelectorAll(".onboarding-step")];
+        const dots = [...document.querySelectorAll("[data-step-dot]")];
+        const progress = document.querySelector("#onboarding-progress");
+        const success = document.querySelector("#onboarding-success");
+        const successMessage = document.querySelector("#onboarding-success-message");
+        const status = document.querySelector("#onboarding-form-status");
+        const submit = document.querySelector("#onboarding-submit");
+        const appointmentFields = document.querySelector("#appointment-fields");
+        const slotDate = document.querySelector("#slot-date");
+        const slotTime = document.querySelector("#slot-time");
+        const nextStepRadios = [...document.querySelectorAll('input[name="next_step"]')];
+        let currentStep = 1;
+        let busy = false;
+
+        try {
+          const prefill = JSON.parse(sessionStorage.getItem("dckdev-lead-prefill") || "{}");
+          if (prefill.email) form.elements.email.value = prefill.email;
+          if (prefill.phone) form.elements.phone.value = prefill.phone;
+        } catch {
+          // Prefill is optional.
+        }
+
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        slotDate.min = tomorrow.toISOString().slice(0, 10);
+
+        function showStep(step) {
+          currentStep = Math.max(1, Math.min(step, steps.length));
+          steps.forEach((fieldset) => {
+            const active = Number(fieldset.dataset.step) === currentStep;
+            fieldset.hidden = !active;
+            fieldset.classList.toggle("is-active", active);
+          });
+          dots.forEach((dot) => dot.classList.toggle("is-on", Number(dot.dataset.stepDot) <= currentStep));
+          progress.dataset.current = String(currentStep);
+          const fieldset = steps[currentStep - 1];
+          const first = fieldset?.querySelector("input:not([type=hidden]):not([name=website_url]), select, textarea");
+          first?.focus?.({ preventScroll: true });
+          fieldset?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+        }
+
+        function validateStep(step) {
+          const fieldset = steps[step - 1];
+          const fields = [...fieldset.querySelectorAll("input, select, textarea")].filter((field) => field.type !== "hidden" && field.name !== "website_url" && !field.disabled);
+          for (const field of fields) {
+            if (!field.reportValidity()) return false;
+          }
+          return true;
+        }
+
+        function syncAppointmentFields() {
+          const meeting = form.querySelector('input[name="next_step"]:checked')?.value === "meeting";
+          appointmentFields.hidden = !meeting;
+          slotDate.required = meeting;
+          slotTime.required = meeting;
+        }
+
+        function collectPayload() {
+          const data = new FormData(form);
+          const meeting = data.get("next_step") === "meeting";
+          return {
+            name: String(data.get("name") || "").trim(),
+            email: String(data.get("email") || "").trim(),
+            phone: String(data.get("phone") || "").trim(),
+            company: String(data.get("company") || "").trim(),
+            project_type: String(data.get("project_type") || ""),
+            need: String(data.get("need") || "").trim(),
+            has_website: String(data.get("has_website") || "inconnu"),
+            budget: String(data.get("budget") || ""),
+            timeline: String(data.get("timeline") || ""),
+            appointment_requested: meeting,
+            slot_date: meeting ? String(data.get("slot_date") || "") : "",
+            slot_time: meeting ? String(data.get("slot_time") || "") : "",
+            meet_type: "visio",
+            consent: data.get("consent") === "on",
+            website_url: String(data.get("website_url") || ""),
+          };
+        }
+
+        document.addEventListener("click", (event) => {
+          const next = event.target.closest("[data-next-step]");
+          const prev = event.target.closest("[data-prev-step]");
+          if (next) {
+            if (validateStep(currentStep)) showStep(currentStep + 1);
+          }
+          if (prev) showStep(currentStep - 1);
+        });
+
+        nextStepRadios.forEach((radio) => radio.addEventListener("change", syncAppointmentFields));
+        syncAppointmentFields();
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (busy) return;
+          for (let step = 1; step <= steps.length; step++) {
+            if (!validateStep(step)) {
+              showStep(step);
+              return;
+            }
+          }
+          const payload = collectPayload();
+          busy = true;
+          submit.disabled = true;
+          status.textContent = "Envoi de votre demande…";
+          try {
+            const response = await fetch("/api/lead.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify(payload),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+              throw new Error(result.error || "La demande n’a pas pu être envoyée.");
+            }
+            form.hidden = true;
+            document.querySelector(".onboarding-layout")?.setAttribute("hidden", "");
+            success.hidden = false;
+            successMessage.textContent = result.message || "Nous revenons vers vous rapidement.";
+            success.scrollIntoView({ behavior: "smooth", block: "start" });
+          } catch (error) {
+            status.textContent = error instanceof Error ? error.message : "La demande n’a pas pu être envoyée.";
+          } finally {
+            busy = false;
+            submit.disabled = false;
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

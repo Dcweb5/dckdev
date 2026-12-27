@@ -1,0 +1,27 @@
+# Local verification and tooling
+.verify/
+.playwright-cli/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# Private configuration and runtime data
+private/config.php
+private/data/
+.env
+.env.*
+code.txt
+
+# Databases and local backups
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.bak
+
+# Local deployment credentials
+dckdev-cpanel.json
+.config/

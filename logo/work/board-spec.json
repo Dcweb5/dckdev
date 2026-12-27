@@ -1,0 +1,32 @@
+{
+  "brand": "dckdev",
+  "tagline": "Des expériences numériques qui font avancer",
+  "brief": "Studio qui conçoit et construit sites web, applications, tunnels de vente et agents IA pour des PME francophones. Nouveau nom, nouveau domaine : dckdev. Le logo doit inspirer la précision d'atelier, rester sobre et tenir en 16 px.",
+  "adjectives": ["précis", "sobre", "premium", "fiable"],
+  "criteria": "Réussi si : le d et le k se lisent sans explication, la marque tient à 16 px, fonctionne en une seule couleur et reste crédible à côté des studios connus.",
+  "industry": "services",
+  "nav": ["Services", "Réalisations", "Tarifs", "Contact"],
+  "brand_color": "#c9ff3b",
+  "greyscale": false,
+  "designer": "dckdev",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Hampe partagée",
+      "symbol": "dckdev-mark.svg",
+      "lockup": "dckdev-lockup-h.svg",
+      "idea": "Un d et un k qui partagent une seule hampe.",
+      "rationale": [
+        "Deux lettres, un seul dessin : la marque dit le nom sans l'écrire",
+        "Grille de 4, une seule épaisseur de trait : net à toutes les tailles",
+        "Tient en une couleur et en négatif, s'anime (la hampe reste, les bras pivotent)"
+      ]
+    }
+  ],
+  "recommendation": "Direction retenue : le monogramme dk, avec le nom en Manrope ExtraBold pour les blocs-marques.",
+  "next_steps": [
+    "Décliner la marque sur le site et la vidéo existants",
+    "Remplacer le vert lime si la nouvelle palette le demande",
+    "Réserver le nom de domaine et déposer la marque"
+  ]
+}

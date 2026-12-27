@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>ChrisDev — concept A, le C au cordeau</title>
+  <!-- Anneau ouvert à droite ; la bouche est coupée droit (pas d'arc) : le C garde sa rondeur,
+       mais ses deux extrémités sont des arêtes franches. -->
+  <path fill="#000" fill-rule="evenodd" d="
+    M243.64,96
+    A120,120 0 1 0 243.64,160
+    L173.89,160
+    A56,56 0 1 1 173.89,96
+    Z"/>
+</svg>

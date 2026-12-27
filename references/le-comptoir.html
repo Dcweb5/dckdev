@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Modèle Le Comptoir : application mobile de commande à table avec QR code, panier, suivi, addition et espace gérant." />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <title>Le Comptoir — Commande &amp; gestion de table QR | Modèle DCKDEV</title>
+  <script src="vendor/tailwind.js"></script>
+  <script src="vendor/lucide.js"></script><link rel="stylesheet" href="demo-fonts.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif']
+          },
+          colors: {
+            obsidian: {
+              950: '#070B14',
+              900: '#0B1120',
+              800: '#131C31',
+              700: '#1E293B'
+            },
+            lime: {
+              electric: '#D9F93E',
+              bright: '#C6F432',
+              soft: '#F4FDE0'
+            },
+            slatebg: '#F4F6FA'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #EEF1F7;
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: #0B1120;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* Hide scrollbars inside phone viewport for native app feel */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Realistic Titanium iPhone 15 Pro Chassis */
+    .iphone-chassis {
+      width: 396px;
+      height: 824px;
+      border-radius: 56px;
+      background: linear-gradient(145deg, #2B303C 0%, #14171F 45%, #242834 100%);
+      padding: 12px;
+      box-shadow:
+        0 40px 80px -20px rgba(11, 17, 32, 0.38),
+        0 18px 36px -12px rgba(11, 17, 32, 0.22),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.18),
+        inset 0 0 8px rgba(0, 0, 0, 0.8);
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+
+    @media (max-width: 430px) {
+      .iphone-chassis {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .iphone-screen {
+        border-radius: 0 !important;
+      }
+      .hw-btn {
+        display: none !important;
+      }
+    }
+
+    .iphone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 45px;
+      background: #F4F6FA;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Hardware side buttons */
+    .hw-btn {
+      position: absolute;
+      background: linear-gradient(180deg, #343946, #191D26);
+      border-radius: 3px;
+    }
+
+    /* Tactile press micro-interaction */
+    .tap-scale {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.95);
+    }
+
+    /* Slide-up sheet transition */
+    .sheet-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col lg:flex-row items-center justify-center gap-8 p-0 sm:p-6">
+
+  <!-- =====================================================================
+       OUTSIDE PRESENTATION CONTROLS (Desktop Studio Helper - Optional)
+       ===================================================================== -->
+  <aside class="hidden lg:flex flex-col max-w-xs space-y-5 bg-white/85 backdrop-blur-md p-6 rounded-3xl border border-slate-200/80 shadow-xl">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-obsidian-900 text-lime-electric flex items-center justify-center font-extrabold text-sm">
+        QR
+      </div>
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 block">Démonstration Interactive</span>
+        <h1 class="text-lg font-extrabold text-obsidian-900 leading-tight">Le Comptoir App</h1>
+      </div>
+    </div>
+
+    <p class="text-xs text-slate-600 leading-relaxed">
+      Explorez l’application mobile complète directement dans le téléphone. Chaque action (ajout au panier, rupture de stock ou changement de prix dans l’onglet <strong class="text-obsidian-900">Gérant</strong>) se synchronise instantanément.
+    </p>
+
+    <!-- Quick Table Switcher -->
+    <div class="space-y-2">
+      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Changer de table scannée</span>
+      <div class="grid grid-cols-3 gap-1.5" id="studio-table-switcher">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Quick Jump Shortcuts -->
+    <div class="space-y-2">
+      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Accès rapide écrans</span>
+      <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <button onclick="window.navigateTo('menu')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-obsidian-900 hover:text-white text-left transition">1. Menu QR</button>
+        <button onclick="window.navigateTo('suivi')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-obsidian-900 hover:text-white text-left transition">2. Suivi direct</button>
+        <button onclick="window.navigateTo('table')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-obsidian-900 hover:text-white text-left transition">3. Services &amp; Avis</button>
+        <button onclick="window.navigateTo('addition')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-obsidian-900 hover:text-white text-left transition">4. L'addition</button>
+        <button onclick="window.navigateTo('gerant')" class="col-span-2 px-3 py-2 rounded-xl bg-lime-electric/40 hover:bg-lime-electric text-obsidian-900 font-bold text-center transition">⚡ Espace Gérant (Temps réel)</button>
+      </div>
+    </div>
+
+    <button onclick="window.resetDemo()" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-600 transition">
+      Réinitialiser la démo
+    </button>
+    <a href="../references.html" target="_top" class="block text-center mt-3 text-[11px] font-semibold text-slate-500 hover:text-obsidian-900 transition">
+      Modèle DCKDEV — voir les autres modèles
+    </a>
+  </aside>
+
+  <!-- =====================================================================
+       SLEEK IPHONE 15 PRO MOCKUP
+       ===================================================================== -->
+  <div class="iphone-chassis select-none">
+    <!-- Left Hardware Buttons (Action + Volume Up/Down) -->
+    <div class="hw-btn -left-[3px] top-[118px] w-[3px] h-[28px]"></div>
+    <div class="hw-btn -left-[3px] top-[168px] w-[3px] h-[54px]"></div>
+    <div class="hw-btn -left-[3px] top-[236px] w-[3px] h-[54px]"></div>
+    <!-- Right Hardware Button (Power) -->
+    <div class="hw-btn -right-[3px] top-[186px] w-[3px] h-[82px]"></div>
+
+    <!-- INNER VIEWPORT SCREEN -->
+    <div class="iphone-screen">
+
+      <!-- 1. IOS STATUS BAR & DYNAMIC ISLAND -->
+      <div id="status-bar" class="pt-3 pb-1.5 px-6 flex items-center justify-between text-[12px] font-bold z-30 shrink-0 transition-colors duration-300 text-obsidian-900">
+        <span id="clock-display" class="tracking-tight">12:42</span>
+
+        <!-- Dynamic Island Pill -->
+        <div id="dynamic-island" class="w-[116px] h-[30px] bg-black rounded-full flex items-center justify-between px-3 shadow-inner transition-all duration-300">
+          <span id="island-indicator" class="w-2 h-2 rounded-full bg-lime-electric"></span>
+          <span id="island-text" class="text-[10px] font-semibold text-white/90 tracking-tight truncate">Table 05</span>
+          <div class="w-2.5 h-2.5 rounded-full bg-[#151B2B] border border-white/10"></div>
+        </div>
+
+        <!-- Signal, Wi-Fi, Battery Icons -->
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+          <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+          <div class="w-5 h-2.5 rounded-[3px] border border-current p-[1px] flex items-center">
+            <div class="w-full h-full bg-current rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. IN-APP BROWSER URL BAR (lecomptoir.fr/...) -->
+      <div id="browser-bar-wrap" class="px-4 pb-2 z-20 shrink-0 transition-colors duration-300">
+        <div id="browser-pill" class="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-full py-1.5 px-3.5 flex items-center justify-between shadow-2xs">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+            <i data-lucide="lock" class="w-3 h-3 text-emerald-600"></i>
+            <span id="browser-url" class="tracking-tight">lecomptoir.fr/menu</span>
+          </div>
+          <button onclick="window.openTableModal()" class="flex items-center gap-1 bg-lime-electric text-obsidian-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full tap-scale">
+            <span id="header-table-badge">Table 05</span>
+            <i data-lucide="chevron-down" class="w-3 h-3"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. TOP LIVE TOAST BANNER (Inside Phone Screen) -->
+      <div id="phone-toast" class="hidden absolute top-[92px] left-4 right-4 z-40 bg-obsidian-900 text-white rounded-2xl p-3 shadow-2xl border border-white/10 flex items-center gap-3 transition-all">
+        <div class="w-8 h-8 rounded-xl bg-lime-electric text-obsidian-900 flex items-center justify-center shrink-0">
+          <i id="phone-toast-icon" data-lucide="bell-ring" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p id="phone-toast-title" class="text-xs font-bold text-white truncate">Serveur prévenu</p>
+          <p id="phone-toast-sub" class="text-[11px] text-slate-300 truncate">Il arrive à la Table 05</p>
+        </div>
+        <button onclick="window.hidePhoneToast()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- =================================================================
+           4. SCROLLABLE VIEWPORT CONTAINER (5 Interactive Views)
+           ================================================================= -->
+      <div id="app-scroll-container" class="flex-1 overflow-y-auto no-scrollbar px-4 pb-28 space-y-4">
+
+        <!-- ---------------------------------------------------------------
+             SCREEN 1: MENU (lecomptoir.fr/menu)
+             --------------------------------------------------------------- -->
+        <section id="screen-menu" class="app-screen space-y-3.5 pt-1">
+          <!-- Hero Restaurant Card (Dark Obsidian + Electric Lime) -->
+          <div class="bg-obsidian-900 rounded-[26px] p-4 text-white relative overflow-hidden shadow-lg">
+            <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-lime-electric/15 blur-2xl pointer-events-none"></div>
+
+            <div class="flex items-start justify-between gap-2 relative z-10">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-lime-electric">BIENVENUE</span>
+                <h2 class="text-2xl font-extrabold tracking-tight text-white mt-0.5">Le Comptoir</h2>
+                <p class="text-xs text-slate-300 mt-1">Commandez directement depuis votre table</p>
+              </div>
+              <button onclick="window.openTableModal()" class="bg-lime-electric text-obsidian-900 font-extrabold text-xs px-3 py-1.5 rounded-full shadow-md tap-scale shrink-0">
+                <span id="hero-table-label">Table 05</span>
+              </button>
+            </div>
+
+            <!-- Subtle Info Chips -->
+            <div class="flex items-center gap-2 mt-3.5 pt-3 border-t border-white/10 text-[11px] text-slate-300">
+              <span class="inline-flex items-center gap-1 text-lime-electric font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-lime-electric animate-pulse"></span>
+                Service continu
+              </span>
+              <span>•</span>
+              <span>Cuisine maison &amp; produits frais</span>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills + Search/Allergen Toggle -->
+          <div class="flex items-center justify-between gap-2">
+            <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              <!-- Rendered dynamically -->
+            </div>
+            <button id="btn-toggle-search" onclick="window.toggleMenuSearch()" class="w-8 h-8 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-obsidian-900 shrink-0 tap-scale shadow-2xs" title="Rechercher / Filtrer">
+              <i data-lucide="search" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Collapsible Search & Allergen Filter Bar -->
+          <div id="menu-search-box" class="hidden bg-white rounded-2xl p-2.5 border border-slate-200/80 space-y-2 shadow-xs">
+            <div class="relative">
+              <input id="menu-search-input" type="text" placeholder="Rechercher un plat, ingrédient..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slatebg text-xs font-medium text-obsidian-900 focus:outline-none" />
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+              <span class="text-slate-400 font-semibold">Sans :</span>
+              <button onclick="window.toggleAllergenFilter('Gluten')" data-allergen="Gluten" class="allergen-filter-btn px-2 py-0.5 rounded-full bg-slatebg text-slate-600 font-semibold">Gluten</button>
+              <button onclick="window.toggleAllergenFilter('Lait')" data-allergen="Lait" class="allergen-filter-btn px-2 py-0.5 rounded-full bg-slatebg text-slate-600 font-semibold">Lait</button>
+              <button onclick="window.toggleAllergenFilter('Soja')" data-allergen="Soja" class="allergen-filter-btn px-2 py-0.5 rounded-full bg-slatebg text-slate-600 font-semibold">Soja</button>
+            </div>
+          </div>
+
+          <!-- Dish List Container -->
+          <div id="menu-items-list" class="space-y-2.5">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------
+             SCREEN 2: SUIVI EN DIRECT (lecomptoir.fr/suivi)
+             --------------------------------------------------------------- -->
+        <section id="screen-suivi" class="app-screen hidden space-y-3.5 pt-1">
+          <!-- Confirmation Header Card -->
+          <div class="bg-white rounded-[26px] p-5 text-center border border-slate-200/70 shadow-xs space-y-2.5">
+            <div class="w-14 h-14 rounded-full bg-lime-electric text-obsidian-900 mx-auto flex items-center justify-center shadow-md">
+              <i data-lucide="check" class="w-7 h-7 stroke-[2.8]"></i>
+            </div>
+            <div>
+              <h2 id="order-status-headline" class="text-xl font-extrabold text-obsidian-900">Commande confirmée</h2>
+              <p id="order-meta-text" class="text-xs font-medium text-slate-500 mt-0.5">N°128 · Table 05 · 19,00 €</p>
+            </div>
+
+            <div class="inline-flex items-center gap-2 bg-slatebg px-4 py-2 rounded-full text-xs font-bold text-obsidian-900">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
+              <span id="order-eta-pill">Prête dans 15–20 min</span>
+            </div>
+          </div>
+
+          <!-- Live 4-Step Kitchen Timeline -->
+          <div class="bg-white rounded-[26px] p-5 border border-slate-200/70 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Suivi cuisine</span>
+              <button onclick="window.advanceOrderStep()" class="text-[11px] font-bold text-obsidian-900 bg-lime-electric px-2.5 py-1 rounded-full tap-scale">
+                Simuler étape →
+              </button>
+            </div>
+
+            <div id="order-timeline" class="space-y-4 relative pl-1">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Ordered Items Recap -->
+          <div class="bg-white rounded-[26px] p-4 border border-slate-200/70 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-obsidian-900">Détail de la commande</span>
+              <button onclick="window.navigateTo('menu')" class="text-xs font-bold text-emerald-700 hover:underline">+ Ajouter un plat</button>
+            </div>
+            <div id="suivi-items-recap" class="space-y-2 text-xs">
+              <!-- Rendered dynamically -->
+            </div>
+            <button onclick="window.navigateTo('addition')" class="w-full py-2.5 rounded-2xl bg-obsidian-900 text-white text-xs font-bold tap-scale">
+              Voir l'addition
+            </button>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------
+             SCREEN 3: SERVICES TABLE & AVIS GOOGLE (lecomptoir.fr/table-05)
+             --------------------------------------------------------------- -->
+        <section id="screen-table" class="app-screen hidden space-y-4 pt-1">
+          <div class="px-1">
+            <h2 id="table-service-heading" class="text-2xl font-extrabold text-obsidian-900 tracking-tight">Table 05</h2>
+            <p class="text-xs font-medium text-slate-500 mt-0.5">Que pouvons-nous faire pour vous ?</p>
+          </div>
+
+          <!-- 2x2 Interactive Bento Grid -->
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Action 1: Appeler un serveur -->
+            <button id="btn-call-waiter" onclick="window.triggerCallWaiter()" class="bg-white rounded-[24px] p-4 text-left border border-slate-200/80 shadow-xs flex flex-col justify-between h-32 tap-scale transition-all">
+              <div id="waiter-icon-box" class="w-10 h-10 rounded-2xl bg-obsidian-900 text-white flex items-center justify-center transition-colors">
+                <i data-lucide="bell-ring" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="block text-sm font-extrabold text-obsidian-900 leading-tight">Appeler un serveur</span>
+                <span id="waiter-sub-status" class="block text-[10px] font-semibold text-slate-400 mt-0.5">Assistance rapide</span>
+              </div>
+            </button>
+
+            <!-- Action 2: Code Wi-Fi -->
+            <button onclick="window.toggleWifiCard()" class="bg-white rounded-[24px] p-4 text-left border border-slate-200/80 shadow-xs flex flex-col justify-between h-32 tap-scale">
+              <div class="w-10 h-10 rounded-2xl bg-obsidian-900 text-white flex items-center justify-center">
+                <i data-lucide="wifi" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="block text-sm font-extrabold text-obsidian-900 leading-tight">Code Wi-Fi</span>
+                <span class="block text-[10px] font-semibold text-slate-400 mt-0.5">Connexion offerte</span>
+              </div>
+            </button>
+
+            <!-- Action 3: L'addition -->
+            <button onclick="window.navigateTo('addition')" class="bg-white rounded-[24px] p-4 text-left border border-slate-200/80 shadow-xs flex flex-col justify-between h-32 tap-scale">
+              <div class="w-10 h-10 rounded-2xl bg-obsidian-900 text-white flex items-center justify-center">
+                <i data-lucide="receipt-text" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="block text-sm font-extrabold text-obsidian-900 leading-tight">L'addition</span>
+                <span id="table-bill-preview" class="block text-[10px] font-semibold text-slate-400 mt-0.5">19,00 € en cours</span>
+              </div>
+            </button>
+
+            <!-- Action 4: Laisser un avis -->
+            <button onclick="window.openGoogleReviewModal()" class="bg-white rounded-[24px] p-4 text-left border border-slate-200/80 shadow-xs flex flex-col justify-between h-32 tap-scale">
+              <div class="w-10 h-10 rounded-2xl bg-obsidian-900 text-lime-electric flex items-center justify-center">
+                <i data-lucide="star" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="block text-sm font-extrabold text-obsidian-900 leading-tight">Laisser un avis</span>
+                <span class="block text-[10px] font-semibold text-slate-400 mt-0.5">5★ sur Google</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Interactive Wi-Fi Card (Toggleable, visible by default for instant access) -->
+          <div id="wifi-details-card" class="bg-white rounded-[24px] p-4 border border-slate-200/80 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="wifi" class="w-4 h-4 text-obsidian-900"></i>
+                <span class="text-xs font-extrabold text-obsidian-900">Wi-Fi offert</span>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Fibre Ultra</span>
+            </div>
+
+            <div class="bg-slatebg rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <span class="block text-[10px] font-medium text-slate-400">Réseau : LeComptoir_Invités</span>
+                <span class="block text-sm font-extrabold text-obsidian-900 tracking-wide mt-0.5">comptoir2026</span>
+              </div>
+              <button id="btn-copy-wifi" onclick="window.copyWifiPassword()" class="px-3.5 py-2 rounded-xl bg-obsidian-900 text-white text-xs font-bold flex items-center gap-1.5 tap-scale">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span id="copy-wifi-label">Copier</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Published Google Review Card (Appears after submitting review) -->
+          <div id="published-review-banner" class="hidden bg-obsidian-900 text-white rounded-[24px] p-4 shadow-md space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-lime-electric flex items-center gap-1.5">
+                <i data-lucide="badge-check" class="w-4 h-4"></i>
+                Avis Google · publié
+              </span>
+              <span class="text-amber-400 text-xs tracking-wider">★★★★★</span>
+            </div>
+            <p id="published-review-text" class="text-xs text-slate-200">« Plats délicieux, service rapide, cadre agréable »</p>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------
+             SCREEN 4: L'ADDITION & PAIEMENT (lecomptoir.fr/addition)
+             --------------------------------------------------------------- -->
+        <section id="screen-addition" class="app-screen hidden space-y-3.5 pt-1">
+          <div class="bg-white rounded-[26px] p-5 border border-slate-200/70 shadow-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-xl font-extrabold text-obsidian-900">L'addition</h2>
+                <p id="addition-table-sub" class="text-xs font-medium text-slate-400">Table 05 · N°128</p>
+              </div>
+              <span id="bill-paid-badge" class="hidden px-3 py-1 rounded-full bg-lime-electric text-obsidian-900 text-[11px] font-extrabold">
+                Payée ✓
+              </span>
+            </div>
+
+            <!-- Receipt Line Items -->
+            <div id="bill-lines-container" class="space-y-2.5 text-xs">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Tip Selector (Pourboire) -->
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-500">Pourboire équipe</span>
+                <span id="bill-tip-amount" class="font-bold text-obsidian-900">0,00 €</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button onclick="window.setTip(0)" data-tip="0" class="tip-btn py-1.5 rounded-xl bg-obsidian-900 text-white text-xs font-bold">0%</button>
+                <button onclick="window.setTip(5)" data-tip="5" class="tip-btn py-1.5 rounded-xl bg-slatebg text-obsidian-900 text-xs font-bold">5%</button>
+                <button onclick="window.setTip(10)" data-tip="10" class="tip-btn py-1.5 rounded-xl bg-slatebg text-obsidian-900 text-xs font-bold">10%</button>
+                <button onclick="window.setTip(15)" data-tip="15" class="tip-btn py-1.5 rounded-xl bg-slatebg text-obsidian-900 text-xs font-bold">15%</button>
+              </div>
+            </div>
+
+            <!-- Split Bill (Partager l'addition) -->
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Partager entre convives</span>
+              <div class="flex items-center gap-2 bg-slatebg px-2 py-1 rounded-full">
+                <button onclick="window.changeSplit(-1)" class="w-6 h-6 rounded-full bg-white text-obsidian-900 font-bold text-xs flex items-center justify-center shadow-2xs">-</button>
+                <span id="split-count-label" class="text-xs font-extrabold text-obsidian-900 px-1">1 pers.</span>
+                <button onclick="window.changeSplit(1)" class="w-6 h-6 rounded-full bg-white text-obsidian-900 font-bold text-xs flex items-center justify-center shadow-2xs">+</button>
+              </div>
+            </div>
+
+            <!-- Grand Total -->
+            <div class="pt-3 border-t border-dashed border-slate-200 flex items-baseline justify-between">
+              <div>
+                <span class="text-base font-extrabold text-obsidian-900 block">Total</span>
+                <span id="split-per-person-hint" class="hidden text-[11px] font-semibold text-emerald-700">Soit 9,50 € / personne</span>
+              </div>
+              <span id="bill-grand-total" class="text-2xl font-extrabold text-obsidian-900">19,00 €</span>
+            </div>
+          </div>
+
+          <!-- Payment Methods -->
+          <div id="payment-methods-box" class="space-y-2.5">
+            <p class="text-xs font-bold text-slate-500 px-1">Comment souhaitez-vous payer ?</p>
+
+            <button onclick="window.processPayment('online')" class="w-full bg-obsidian-900 hover:bg-obsidian-800 text-white rounded-2xl p-4 flex items-center justify-between shadow-md tap-scale">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-lime-electric text-obsidian-900 flex items-center justify-center">
+                  <i data-lucide="credit-card" class="w-4 h-4"></i>
+                </div>
+                <div class="text-left">
+                  <span class="block text-sm font-extrabold">Payer en ligne</span>
+                  <span class="block text-[11px] text-slate-300">Apple Pay, Google Pay, Carte</span>
+                </div>
+              </div>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-lime-electric"></i>
+            </button>
+
+            <button onclick="window.processPayment('counter')" class="w-full bg-white border border-slate-200/80 text-obsidian-900 rounded-2xl p-4 flex items-center justify-between shadow-2xs tap-scale">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-slatebg text-obsidian-900 flex items-center justify-center">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+                <div class="text-left">
+                  <span class="block text-sm font-extrabold">Payer à la caisse</span>
+                  <span class="block text-[11px] text-slate-400">Espèces, Titres-resto ou CB</span>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------
+             SCREEN 5: ESPACE GÉRANT (Dark Executive Dashboard)
+             --------------------------------------------------------------- -->
+        <section id="screen-gerant" class="app-screen hidden space-y-3.5 pt-1 text-white">
+          <!-- Executive Header Card -->
+          <div class="bg-obsidian-800 border border-white/10 rounded-[26px] p-4 space-y-3.5 shadow-lg">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-lime-electric">ESPACE GÉRANT</span>
+                <h2 class="text-xl font-extrabold text-white mt-0.5">Le Comptoir</h2>
+              </div>
+              <button onclick="window.openQrGeneratorModal()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold flex items-center gap-1.5 tap-scale">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-lime-electric"></i>
+                QR Tables
+              </button>
+            </div>
+
+            <!-- 3 Live KPI Cards -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-lime-electric text-obsidian-900 rounded-2xl p-2.5">
+                <span id="mgr-kpi-orders" class="block text-xl font-extrabold leading-none">48</span>
+                <span class="block text-[10px] font-bold mt-1">Commandes</span>
+              </div>
+              <div class="bg-obsidian-900/90 border border-white/10 rounded-2xl p-2.5">
+                <span class="block text-xl font-extrabold text-white leading-none">12</span>
+                <span class="block text-[10px] font-medium text-slate-400 mt-1">Tables</span>
+              </div>
+              <div class="bg-obsidian-900/90 border border-white/10 rounded-2xl p-2.5">
+                <span id="mgr-kpi-revenue" class="block text-lg font-extrabold text-white leading-none">1 284 €</span>
+                <span class="block text-[10px] font-medium text-slate-400 mt-1">Aujourd'hui</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Menu Editor (2-second price & stock update) -->
+          <div class="bg-obsidian-800 border border-white/10 rounded-[26px] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">MENU EN LIGNE</span>
+              <span class="text-[10px] font-bold text-lime-electric flex items-center gap-1">
+                <i data-lucide="zap" class="w-3 h-3"></i> Synchro 2s
+              </span>
+            </div>
+
+            <div id="manager-menu-list" class="space-y-2.5">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Live Site Sync Confirmation Pill -->
+          <div id="mgr-sync-banner" class="bg-emerald-950/80 border border-emerald-500/30 rounded-2xl px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-emerald-300">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-lime-electric shrink-0"></i>
+            <span id="mgr-sync-text">Site mis à jour instantanément</span>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =================================================================
+           5. FLOATING CART BAR (Visible on Menu when cart has items)
+           ================================================================= -->
+      <div id="floating-cart-bar" class="hidden absolute bottom-[78px] left-4 right-4 z-30">
+        <button onclick="window.openCartDrawer()" class="w-full bg-obsidian-900 text-white rounded-2xl px-4 py-3 shadow-2xl border border-white/10 flex items-center justify-between tap-scale">
+          <div class="flex items-center gap-2.5">
+            <span id="cart-bar-count" class="bg-lime-electric text-obsidian-900 text-xs font-extrabold px-2.5 py-1 rounded-xl">2 articles</span>
+            <span class="text-xs font-bold text-white">Commander</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="cart-bar-total" class="text-sm font-extrabold text-lime-electric">19,00 €</span>
+            <i data-lucide="chevron-up" class="w-4 h-4 text-slate-400"></i>
+          </div>
+        </button>
+      </div>
+
+      <!-- =================================================================
+           6. MODERN DOCKED BOTTOM ICON NAVIGATION BAR
+           ================================================================= -->
+      <nav id="bottom-nav" class="absolute bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-2 pt-2 pb-5 flex items-center justify-around transition-colors duration-300">
+        <button onclick="window.navigateTo('menu')" data-nav="menu" class="nav-item flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-obsidian-900 tap-scale">
+          <div class="nav-pill px-3 py-1 rounded-full bg-lime-electric transition-all">
+            <i data-lucide="utensils" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-extrabold">Menu</span>
+        </button>
+
+        <button onclick="window.navigateTo('suivi')" data-nav="suivi" class="nav-item relative flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-slate-400 tap-scale">
+          <span id="nav-suivi-dot" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-rose-500"></span>
+          <div class="nav-pill px-3 py-1 rounded-full transition-all">
+            <i data-lucide="timer" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-bold">Suivi</span>
+        </button>
+
+        <button onclick="window.navigateTo('table')" data-nav="table" class="nav-item flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-slate-400 tap-scale">
+          <div class="nav-pill px-3 py-1 rounded-full transition-all">
+            <i data-lucide="concierge-bell" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-bold">Table</span>
+        </button>
+
+        <button onclick="window.navigateTo('addition')" data-nav="addition" class="nav-item flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-slate-400 tap-scale">
+          <div class="nav-pill px-3 py-1 rounded-full transition-all">
+            <i data-lucide="receipt" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-bold">Addition</span>
+        </button>
+
+        <button onclick="window.navigateTo('gerant')" data-nav="gerant" class="nav-item flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-slate-400 tap-scale">
+          <div class="nav-pill px-3 py-1 rounded-full transition-all">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </div>
+          <span class="text-[10px] font-bold">Gérant</span>
+        </button>
+      </nav>
+
+      <!-- =================================================================
+           7. IN-PHONE MODALS & SLIDE-UP SHEETS
+           ================================================================= -->
+
+      <!-- A. Slide-Up Cart Drawer -->
+      <div id="cart-drawer" class="hidden absolute inset-0 z-50 bg-black/50 backdrop-blur-xs flex flex-col justify-end">
+        <div class="bg-white rounded-t-[32px] p-5 space-y-4 shadow-2xl max-h-[82%] flex flex-col">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-extrabold text-obsidian-900">Votre panier</h3>
+              <p id="drawer-table-info" class="text-xs text-slate-400 font-medium">Table 05 · Envoi direct en cuisine</p>
+            </div>
+            <button onclick="window.closeCartDrawer()" class="w-8 h-8 rounded-full bg-slatebg flex items-center justify-center text-obsidian-900">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div id="cart-drawer-items" class="space-y-2.5 overflow-y-auto no-scrollbar flex-1">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-bold text-slate-500">Total à commander</span>
+              <span id="drawer-total-price" class="text-xl font-extrabold text-obsidian-900">19,00 €</span>
+            </div>
+            <button onclick="window.submitOrderToKitchen()" class="w-full py-3.5 rounded-2xl bg-lime-electric hover:bg-lime-bright text-obsidian-900 font-extrabold text-sm shadow-lg tap-scale flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              Envoyer en cuisine
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- B. Interactive Google 5-Star Review Sheet -->
+      <div id="review-modal" class="hidden absolute inset-0 z-50 bg-black/55 backdrop-blur-xs flex flex-col justify-end">
+        <div class="bg-white rounded-t-[32px] p-5 space-y-4 shadow-2xl text-center">
+          <div class="flex justify-end">
+            <button onclick="window.closeGoogleReviewModal()" class="w-8 h-8 rounded-full bg-slatebg flex items-center justify-center text-obsidian-900">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <img src="images/burger.jpg" alt="Smash burger" class="w-16 h-16 rounded-full object-cover mx-auto border-4 border-lime-electric shadow-md -mt-4" />
+
+          <div>
+            <h3 class="text-lg font-extrabold text-obsidian-900">Comment était votre repas ?</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Votre avis aide Le Comptoir</p>
+          </div>
+
+          <!-- Interactive 5 Stars -->
+          <div class="flex items-center justify-center gap-2" id="star-rating-row">
+            <button onclick="window.setReviewStars(1)" class="star-btn text-3xl text-amber-400 tap-scale">★</button>
+            <button onclick="window.setReviewStars(2)" class="star-btn text-3xl text-amber-400 tap-scale">★</button>
+            <button onclick="window.setReviewStars(3)" class="star-btn text-3xl text-amber-400 tap-scale">★</button>
+            <button onclick="window.setReviewStars(4)" class="star-btn text-3xl text-amber-400 tap-scale">★</button>
+            <button onclick="window.setReviewStars(5)" class="star-btn text-3xl text-amber-400 tap-scale">★</button>
+          </div>
+          <span id="review-rating-badge" class="inline-block px-3 py-0.5 rounded-full bg-obsidian-900 text-lime-electric text-[11px] font-extrabold">
+            Excellent !
+          </span>
+
+          <!-- Feedback Chips -->
+          <div class="flex flex-wrap justify-center gap-1.5" id="review-chips">
+            <button onclick="window.toggleReviewChip(this)" class="review-chip px-3 py-1.5 rounded-full bg-obsidian-900 text-white text-[11px] font-bold">Plats délicieux</button>
+            <button onclick="window.toggleReviewChip(this)" class="review-chip px-3 py-1.5 rounded-full bg-obsidian-900 text-white text-[11px] font-bold">Service rapide</button>
+            <button onclick="window.toggleReviewChip(this)" class="review-chip px-3 py-1.5 rounded-full bg-obsidian-900 text-white text-[11px] font-bold">Cadre agréable</button>
+            <button onclick="window.toggleReviewChip(this)" class="review-chip px-3 py-1.5 rounded-full bg-slatebg text-obsidian-900 text-[11px] font-bold">Accueil chaleureux</button>
+          </div>
+
+          <input id="review-comment-input" type="text" placeholder="Un petit mot supplémentaire ? (optionnel)" class="w-full px-3.5 py-2.5 rounded-xl bg-slatebg text-xs font-medium text-obsidian-900 focus:outline-none" />
+
+          <button onclick="window.publishGoogleReview()" class="w-full py-3.5 rounded-2xl bg-[#4F6EF7] hover:bg-[#3e5ce6] text-white font-extrabold text-xs shadow-lg tap-scale flex items-center justify-center gap-2">
+            <span>★ Publier mon avis sur Google</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- C. Table Switcher & QR Preview Modal -->
+      <div id="table-qr-modal" class="hidden absolute inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="bg-white rounded-[30px] p-5 w-full space-y-4 text-center shadow-2xl">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">QR Code Unique</span>
+            <button onclick="window.closeTableModal()" class="w-7 h-7 rounded-full bg-slatebg flex items-center justify-center text-obsidian-900">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Crisp Styled QR Code Graphic -->
+          <div class="bg-obsidian-900 p-4 rounded-3xl inline-block mx-auto shadow-lg">
+            <div class="bg-white p-3 rounded-2xl">
+              <svg class="w-28 h-28 text-obsidian-900" viewBox="0 0 100 100" fill="currentColor">
+                <rect x="8" y="8" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                <rect x="15" y="15" width="12" height="12" rx="2"/>
+                <rect x="66" y="8" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                <rect x="73" y="15" width="12" height="12" rx="2"/>
+                <rect x="8" y="66" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                <rect x="15" y="73" width="12" height="12" rx="2"/>
+                <rect x="44" y="12" width="6" height="6"/><rect x="52" y="20" width="6" height="12"/>
+                <rect x="42" y="42" width="16" height="16" rx="3" fill="#0B1120"/>
+                <rect x="12" y="44" width="12" height="6"/><rect x="28" y="48" width="8" height="8"/>
+                <rect x="66" y="44" width="8" height="12"/><rect x="80" y="50" width="12" height="6"/>
+                <rect x="44" y="68" width="10" height="6"/><rect x="64" y="66" width="12" height="12"/>
+                <rect x="82" y="72" width="10" height="18"/><rect x="48" y="82" width="14" height="10"/>
+              </svg>
+            </div>
+            <span id="qr-modal-table-badge" class="block mt-2.5 bg-lime-electric text-obsidian-900 text-xs font-extrabold py-1 px-3 rounded-full">
+              TABLE 05
+            </span>
+          </div>
+
+          <p class="text-xs text-slate-500">Sélectionnez une table pour simuler le scan client :</p>
+
+          <div class="grid grid-cols-3 gap-2" id="modal-table-buttons">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- D. Payment Success Overlay -->
+      <div id="payment-success-modal" class="hidden absolute inset-0 z-50 bg-obsidian-900/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white space-y-4">
+        <div class="w-16 h-16 rounded-full bg-lime-electric text-obsidian-900 flex items-center justify-center shadow-xl">
+          <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
+        </div>
+        <div>
+          <h3 id="payment-success-title" class="text-2xl font-extrabold">Paiement réussi</h3>
+          <p id="payment-success-amount" class="text-sm text-lime-electric font-bold mt-1">19,00 € · Merci !</p>
+        </div>
+        <p class="text-xs text-slate-300 max-w-[240px]">Votre reçu numérique est disponible. Souhaitez-vous partager votre expérience ?</p>
+        <div class="w-full space-y-2 pt-2">
+          <button onclick="window.closePaymentSuccessAndReview()" class="w-full py-3.5 rounded-2xl bg-lime-electric text-obsidian-900 font-extrabold text-xs tap-scale">
+            ★ Laisser un avis 5 étoiles
+          </button>
+          <button onclick="window.closePaymentSuccess()" class="w-full py-3 rounded-2xl bg-white/10 text-white font-bold text-xs tap-scale">
+            Retour au menu
+          </button>
+        </div>
+      </div>
+
+      <!-- Home Indicator Bar -->
+      <div class="w-32 h-1 bg-slate-400/50 rounded-full mx-auto mb-1.5 z-40 pointer-events-none"></div>
+
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION STATE & INTERACTIVE LOGIC
+       ===================================================================== -->
+  <script>
+    (function () {
+      // 1. Initial Restaurant Menu Data (Matches Video Dishes + Extras)
+      const initialMenu = [
+        {
+          id: 'smash-burger',
+          name: 'Smash burger',
+          desc: 'Double steak, cheddar affiné, pickles',
+          category: 'Plats',
+          price: 14.50,
+          allergens: ['Gluten', 'Lait'],
+          available: true,
+          image: 'images/burger.jpg'
+        },
+        {
+          id: 'margherita',
+          name: 'Margherita',
+          desc: 'Tomate San Marzano, mozzarella, basilic',
+          category: 'Plats',
+          price: 12.00,
+          allergens: ['Gluten', 'Lait'],
+          available: true,
+          image: 'images/margherita.jpg'
+        },
+        {
+          id: 'poke-saumon',
+          name: 'Poke saumon',
+          desc: 'Avocat, mangue fraîche, riz vinaigré',
+          category: 'Plats',
+          price: 13.90,
+          allergens: ['Poisson', 'Soja'],
+          available: true,
+          image: 'images/poke.jpg'
+        },
+        {
+          id: 'citronnade-menthe',
+          name: 'Citronnade menthe',
+          desc: 'Maison, pressée minute',
+          category: 'Boissons',
+          price: 4.50,
+          allergens: [],
+          available: true,
+          image: 'images/citronnade.jpg'
+        },
+        {
+          id: 'tiramisu',
+          name: 'Tiramisu',
+          desc: 'Mascarpone onctueux, café, cacao',
+          category: 'Desserts',
+          price: 6.50,
+          allergens: ['Œufs', 'Lait'],
+          available: true,
+          image: 'images/tiramisu.jpg'
+        },
+        {
+          id: 'tataki-boeuf',
+          name: 'Tataki de bœuf',
+          desc: 'Sésame torréfié, sauce ponzu agrumes',
+          category: 'Plats',
+          price: 16.90,
+          allergens: ['Soja'],
+          available: true,
+          image: 'images/tataki.jpg'
+        },
+        {
+          id: 'fondant-chocolat',
+          name: 'Fondant chocolat',
+          desc: 'Chocolat noir 70%, cœur coulant',
+          category: 'Desserts',
+          price: 7.50,
+          allergens: ['Œufs', 'Lait', 'Gluten'],
+          available: true,
+          image: 'images/fondant.jpg'
+        }
+      ];
+
+      // 2. Central Application State
+      let state = {
+        activeTab: 'menu',
+        tableNumber: '05',
+        selectedCategory: 'Tout',
+        searchQuery: '',
+        excludedAllergens: [],
+        menu: JSON.parse(JSON.stringify(initialMenu)),
+        // Pre-populated active order matching the video ("1x Smash burger + 1x Citronnade menthe = 19,00 €")
+        cart: {},
+        activeOrder: {
+          id: 128,
+          items: [
+            { id: 'smash-burger', qty: 1 },
+            { id: 'citronnade-menthe', qty: 1 }
+          ],
+          stepIndex: 1, // 0: Reçue, 1: En préparation (EN DIRECT), 2: Prête, 3: Servie
+          paid: false
+        },
+        tipPercent: 0,
+        splitCount: 1,
+        waiterCalled: false,
+        reviewStars: 5,
+        managerOrdersCount: 48,
+        managerRevenue: 1284
+      };
+
+      const tablesList = ['01', '02', '03', '04', '05', '06'];
+
+      // Helper: Format Euros in French style (e.g., 14,50 €)
+      function formatEuro(val) {
+        return val.toFixed(2).replace('.', ',') + ' €';
+      }
+
+      // Helper: Calculate Order Subtotal
+      function getOrderSubtotal() {
+        return state.activeOrder.items.reduce((sum, entry) => {
+          const dish = state.menu.find((m) => m.id === entry.id);
+          return sum + (dish ? dish.price * entry.qty : 0);
+        }, 0);
+      }
+
+      // Helper: Calculate Cart Subtotal & Count
+      function getCartSummary() {
+        let count = 0;
+        let total = 0;
+        Object.entries(state.cart).forEach(([id, qty]) => {
+          if (qty > 0) {
+            const dish = state.menu.find((m) => m.id === id);
+            if (dish && dish.available) {
+              count += qty;
+              total += dish.price * qty;
+            }
+          }
+        });
+        return { count, total };
+      }
+
+      // -----------------------------------------------------------------
+      // NAVIGATION & THEME ADAPTATION
+      // -----------------------------------------------------------------
+      window.navigateTo = function (tabName) {
+        state.activeTab = tabName;
+
+        // Toggle screen sections
+        document.querySelectorAll('.app-screen').forEach((el) => el.classList.add('hidden'));
+        const activeScreen = document.getElementById(`screen-${tabName}`);
+        if (activeScreen) activeScreen.classList.remove('hidden');
+
+        // Scroll to top smoothly
+        document.getElementById('app-scroll-container').scrollTop = 0;
+
+        // Update Browser URL bar
+        const urlMap = {
+          menu: 'lecomptoir.fr/menu',
+          suivi: 'lecomptoir.fr/suivi',
+          table: `lecomptoir.fr/table-${state.tableNumber}`,
+          addition: 'lecomptoir.fr/addition',
+          gerant: 'lecomptoir.fr/gerant'
+        };
+        document.getElementById('browser-url').textContent = urlMap[tabName] || 'lecomptoir.fr';
+
+        // Switch phone chrome to dark executive mode when on "Gérant"
+        const screenEl = document.querySelector('.iphone-screen');
+        const statusBar = document.getElementById('status-bar');
+        const bottomNav = document.getElementById('bottom-nav');
+        if (tabName === 'gerant') {
+          screenEl.style.background = '#0B1120';
+          statusBar.classList.remove('text-obsidian-900');
+          statusBar.classList.add('text-white');
+          bottomNav.classList.remove('bg-white/95', 'border-slate-200/80');
+          bottomNav.classList.add('bg-obsidian-900/95', 'border-white/10');
+        } else {
+          screenEl.style.background = '#F4F6FA';
+          statusBar.classList.remove('text-white');
+          statusBar.classList.add('text-obsidian-900');
+          bottomNav.classList.remove('bg-obsidian-900/95', 'border-white/10');
+          bottomNav.classList.add('bg-white/95', 'border-slate-200/80');
+        }
+
+        // Update Bottom Nav Active Pill
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          const isCurrent = btn.dataset.nav === tabName;
+          const pill = btn.querySelector('.nav-pill');
+          const label = btn.querySelector('span:last-child');
+          if (isCurrent) {
+            btn.classList.remove('text-slate-400');
+            btn.classList.add(tabName === 'gerant' ? 'text-lime-electric' : 'text-obsidian-900');
+            pill.classList.add('bg-lime-electric', 'text-obsidian-900');
+            label.classList.add('font-extrabold');
+          } else {
+            btn.classList.add('text-slate-400');
+            btn.classList.remove('text-obsidian-900', 'text-lime-electric');
+            pill.classList.remove('bg-lime-electric', 'text-obsidian-900');
+            label.classList.remove('font-extrabold');
+          }
+        });
+
+        updateFloatingCartBar();
+        if (tabName === 'suivi') renderSuiviScreen();
+        if (tabName === 'table') renderTableScreen();
+        if (tabName === 'addition') renderAdditionScreen();
+        if (tabName === 'gerant') renderManagerScreen();
+        lucide.createIcons();
+      };
+
+      // -----------------------------------------------------------------
+      // SCREEN 1: RENDER MENU & CATEGORIES
+      // -----------------------------------------------------------------
+      function renderCategories() {
+        const cats = ['Tout', 'Plats', 'Boissons', 'Desserts'];
+        const container = document.getElementById('category-pills');
+        container.innerHTML = cats.map((cat) => {
+          const active = state.selectedCategory === cat;
+          return `
+            <button onclick="window.selectCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all tap-scale shrink-0 ${
+              active
+                ? 'bg-obsidian-900 text-white shadow-xs'
+                : 'bg-white text-slate-600 border border-slate-200/80 hover:text-obsidian-900'
+            }">
+              ${cat}
+            </button>
+          `;
+        }).join('');
+      }
+
+      window.selectCategory = function (cat) {
+        state.selectedCategory = cat;
+        renderCategories();
+        renderMenuItems();
+      };
+
+      window.toggleMenuSearch = function () {
+        const box = document.getElementById('menu-search-box');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+          document.getElementById('menu-search-input').focus();
+        }
+      };
+
+      window.toggleAllergenFilter = function (allergen) {
+        const idx = state.excludedAllergens.indexOf(allergen);
+        if (idx >= 0) {
+          state.excludedAllergens.splice(idx, 1);
+        } else {
+          state.excludedAllergens.push(allergen);
+        }
+        document.querySelectorAll('.allergen-filter-btn').forEach((btn) => {
+          const active = state.excludedAllergens.includes(btn.dataset.allergen);
+          btn.className = active
+            ? 'allergen-filter-btn px-2 py-0.5 rounded-full bg-obsidian-900 text-lime-electric font-bold'
+            : 'allergen-filter-btn px-2 py-0.5 rounded-full bg-slatebg text-slate-600 font-semibold';
+        });
+        renderMenuItems();
+      };
+
+      function renderMenuItems() {
+        const container = document.getElementById('menu-items-list');
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = state.menu.filter((item) => {
+          const matchCat = state.selectedCategory === 'Tout' || item.category === state.selectedCategory;
+          const matchQuery = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+          const matchAllergen = !state.excludedAllergens.some((ex) => item.allergens.includes(ex));
+          return matchCat && matchQuery && matchAllergen;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 text-center text-xs text-slate-400">
+              Aucun plat ne correspond à ces critères.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map((item) => {
+          const qty = state.cart[item.id] || 0;
+          const allergenTags = item.allergens.map((a) => `
+            <span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[9px] font-bold">${a}</span>
+          `).join('');
+
+          return `
+            <div class="bg-white rounded-[22px] p-2.5 border border-slate-200/70 shadow-2xs flex items-center gap-3 transition-opacity ${!item.available ? 'opacity-65' : ''}">
+              <div class="relative shrink-0">
+                <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-2xl object-cover bg-slate-100" />
+                ${!item.available ? '<span class="absolute inset-0 bg-obsidian-900/75 rounded-2xl flex items-center justify-center text-[9px] font-extrabold uppercase text-rose-300 tracking-wider">Rupture</span>' : ''}
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-[13px] font-extrabold text-obsidian-900 truncate">${item.name}</h3>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">${item.desc}</p>
+                <div class="flex items-center gap-1 mt-1 flex-wrap">
+                  ${allergenTags}
+                </div>
+                <span class="block text-xs font-extrabold text-obsidian-900 mt-1">${formatEuro(item.price)}</span>
+              </div>
+
+              <!-- Quantity Controls -->
+              <div class="shrink-0">
+                ${!item.available
+                  ? `<span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[10px] font-extrabold">Épuisé</span>`
+                  : qty === 0
+                    ? `<button onclick="window.updateCart('${item.id}', 1)" class="w-8 h-8 rounded-full bg-obsidian-900 hover:bg-lime-electric hover:text-obsidian-900 text-white flex items-center justify-center shadow-xs tap-scale">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                      </button>`
+                    : `<div class="flex items-center gap-1.5 bg-slatebg p-1 rounded-full">
+                        <button onclick="window.updateCart('${item.id}', -1)" class="w-6 h-6 rounded-full bg-white text-obsidian-900 flex items-center justify-center text-xs font-extrabold shadow-2xs tap-scale">-</button>
+                        <span class="text-xs font-extrabold text-obsidian-900 px-1">${qty}</span>
+                        <button onclick="window.updateCart('${item.id}', 1)" class="w-6 h-6 rounded-full bg-lime-electric text-obsidian-900 flex items-center justify-center text-xs font-extrabold tap-scale">+</button>
+                      </div>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        lucide.createIcons();
+      }
+
+      window.updateCart = function (dishId, delta) {
+        const dish = state.menu.find((m) => m.id === dishId);
+        if (!dish || !dish.available) return;
+
+        const next = Math.max(0, (state.cart[dishId] || 0) + delta);
+        if (next === 0) {
+          delete state.cart[dishId];
+        } else {
+          state.cart[dishId] = next;
+          if (delta > 0) {
+            showPhoneToast('plus-circle', `+1 ${dish.name}`, `Ajouté au panier · Table ${state.tableNumber}`);
+          }
+        }
+        renderMenuItems();
+        updateFloatingCartBar();
+      };
+
+      function updateFloatingCartBar() {
+        const bar = document.getElementById('floating-cart-bar');
+        const { count, total } = getCartSummary();
+        if (state.activeTab === 'menu' && count > 0) {
+          bar.classList.remove('hidden');
+          document.getElementById('cart-bar-count').textContent = `${count} article${count > 1 ? 's' : ''}`;
+          document.getElementById('cart-bar-total').textContent = formatEuro(total);
+        } else {
+          bar.classList.add('hidden');
+        }
+      }
+
+      // Cart Drawer & Order Submission
+      window.openCartDrawer = function () {
+        const { count, total } = getCartSummary();
+        if (count === 0) return;
+        document.getElementById('drawer-table-info').textContent = `Table ${state.tableNumber} · Envoi direct en cuisine`;
+        document.getElementById('drawer-total-price').textContent = formatEuro(total);
+
+        const list = document.getElementById('cart-drawer-items');
+        list.innerHTML = Object.entries(state.cart).map(([id, qty]) => {
+          const dish = state.menu.find((m) => m.id === id);
+          if (!dish || qty <= 0) return '';
+          return `
+            <div class="flex items-center justify-between bg-slatebg rounded-2xl p-3">
+              <div>
+                <p class="text-xs font-extrabold text-obsidian-900">${qty} × ${dish.name}</p>
+                <p class="text-[11px] text-slate-500">${formatEuro(dish.price * qty)}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="window.updateCart('${id}', -1); window.openCartDrawer();" class="w-7 h-7 rounded-full bg-white font-bold text-xs shadow-2xs">-</button>
+                <span class="text-xs font-extrabold">${qty}</span>
+                <button onclick="window.updateCart('${id}', 1); window.openCartDrawer();" class="w-7 h-7 rounded-full bg-lime-electric font-bold text-xs">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('cart-drawer').classList.remove('hidden');
+        lucide.createIcons();
+      };
+
+      window.closeCartDrawer = function () {
+        document.getElementById('cart-drawer').classList.add('hidden');
+      };
+
+      window.submitOrderToKitchen = function () {
+        const { count, total } = getCartSummary();
+        if (count === 0) return;
+
+        // Merge cart into activeOrder
+        Object.entries(state.cart).forEach(([id, qty]) => {
+          const existing = state.activeOrder.items.find((i) => i.id === id);
+          if (existing) {
+            existing.qty += qty;
+          } else {
+            state.activeOrder.items.push({ id, qty });
+          }
+        });
+
+        state.activeOrder.id += 1;
+        state.activeOrder.stepIndex = 1;
+        state.activeOrder.paid = false;
+        state.cart = {};
+
+        // Update Manager KPIs live
+        state.managerOrdersCount += 1;
+        state.managerRevenue += Math.round(total);
+
+        closeCartDrawer();
+        renderMenuItems();
+        updateFloatingCartBar();
+        document.getElementById('nav-suivi-dot').classList.remove('hidden');
+        showPhoneToast('check-circle', `Commande N°${state.activeOrder.id} envoyée`, 'Suivez la préparation en direct');
+        navigateTo('suivi');
+      };
+
+      // -----------------------------------------------------------------
+      // SCREEN 2: SUIVI EN DIRECT
+      // -----------------------------------------------------------------
+      function renderSuiviScreen() {
+        const subtotal = getOrderSubtotal();
+        document.getElementById('order-meta-text').textContent = `N°${state.activeOrder.id} · Table ${state.tableNumber} · ${formatEuro(subtotal)}`;
+
+        const etas = ['Prête dans 18–22 min', 'Prête dans 15–20 min', 'Prête à être servie !', 'Bon appétit !'];
+        const headlines = ['Commande reçue', 'Commande confirmée', 'Commande prête !', 'Servie à table'];
+        document.getElementById('order-eta-pill').textContent = etas[state.activeOrder.stepIndex];
+        document.getElementById('order-status-headline').textContent = headlines[state.activeOrder.stepIndex];
+
+        const steps = [
+          { title: 'Commande reçue', sub: 'Transmise en cuisine' },
+          { title: 'En préparation', sub: 'Nos chefs préparent vos plats', live: true },
+          { title: 'Prête', sub: 'Dressage terminé au passe' },
+          { title: 'Servie à table', sub: `Table ${state.tableNumber}` }
+        ];
+
+        const timeline = document.getElementById('order-timeline');
+        timeline.innerHTML = steps.map((s, idx) => {
+          const done = idx <= state.activeOrder.stepIndex;
+          const isCurrent = idx === state.activeOrder.stepIndex;
+          return `
+            <div class="flex items-center justify-between gap-2 relative">
+              <div class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold transition-colors ${
+                  done ? 'bg-[#4F6EF7] text-white' : 'bg-slate-100 text-slate-400'
+                }">
+                  ${done ? '✓' : idx + 1}
+                </div>
+                <div>
+                  <span class="block text-xs font-extrabold ${done ? 'text-obsidian-900' : 'text-slate-400'}">${s.title}</span>
+                  <span class="block text-[10px] text-slate-400">${s.sub}</span>
+                </div>
+              </div>
+              ${isCurrent && idx < 3 ? '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[9px] font-extrabold tracking-wider animate-pulse">EN DIRECT</span>' : ''}
+            </div>
+          `;
+        }).join('');
+
+        // Items recap
+        const recap = document.getElementById('suivi-items-recap');
+        recap.innerHTML = state.activeOrder.items.map((entry) => {
+          const dish = state.menu.find((m) => m.id === entry.id);
+          if (!dish) return '';
+          return `
+            <div class="flex items-center justify-between text-slate-600">
+              <span class="font-semibold">${entry.qty} × ${dish.name}</span>
+              <span class="font-bold text-obsidian-900">${formatEuro(dish.price * entry.qty)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.advanceOrderStep = function () {
+        state.activeOrder.stepIndex = (state.activeOrder.stepIndex + 1) % 4;
+        renderSuiviScreen();
+        if (state.activeOrder.stepIndex === 3) {
+          document.getElementById('nav-suivi-dot').classList.add('hidden');
+          showPhoneToast('utensils', 'Vos plats sont servis !', `Bon appétit à la Table ${state.tableNumber}`);
+        }
+      };
+
+      // -----------------------------------------------------------------
+      // SCREEN 3: SERVICES TABLE & AVIS GOOGLE
+      // -----------------------------------------------------------------
+      function renderTableScreen() {
+        document.getElementById('table-service-heading').textContent = `Table ${state.tableNumber}`;
+        const subtotal = getOrderSubtotal();
+        document.getElementById('table-bill-preview').textContent = state.activeOrder.paid
+          ? 'Addition réglée ✓'
+          : `${formatEuro(subtotal)} en cours`;
+      }
+
+      window.triggerCallWaiter = function () {
+        state.waiterCalled = !state.waiterCalled;
+        const btn = document.getElementById('btn-call-waiter');
+        const iconBox = document.getElementById('waiter-icon-box');
+        const sub = document.getElementById('waiter-sub-status');
+
+        if (state.waiterCalled) {
+          btn.classList.remove('bg-white');
+          btn.classList.add('bg-lime-electric');
+          iconBox.classList.add('animate-bounce');
+          sub.textContent = 'Serveur en route...';
+          sub.classList.remove('text-slate-400');
+          sub.classList.add('text-obsidian-900');
+          showPhoneToast('bell-ring', 'Serveur prévenu', `Il arrive à la Table ${state.tableNumber}`);
+        } else {
+          btn.classList.add('bg-white');
+          btn.classList.remove('bg-lime-electric');
+          iconBox.classList.remove('animate-bounce');
+          sub.textContent = 'Assistance rapide';
+          sub.classList.add('text-slate-400');
+          sub.classList.remove('text-obsidian-900');
+        }
+      };
+
+      window.toggleWifiCard = function () {
+        document.getElementById('wifi-details-card').classList.toggle('hidden');
+      };
+
+      window.copyWifiPassword = function () {
+        const tempInput = document.createElement('input');
+        tempInput.value = 'comptoir2026';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        const label = document.getElementById('copy-wifi-label');
+        label.textContent = 'Copié !';
+        showPhoneToast('wifi', 'Mot de passe Wi-Fi copié', 'comptoir2026 prêt à coller');
+        setTimeout(() => {
+          label.textContent = 'Copier';
+        }, 2500);
+      };
+
+      // Google Review Modal
+      window.openGoogleReviewModal = function () {
+        document.getElementById('review-modal').classList.remove('hidden');
+      };
+      window.closeGoogleReviewModal = function () {
+        document.getElementById('review-modal').classList.add('hidden');
+      };
+
+      window.setReviewStars = function (count) {
+        state.reviewStars = count;
+        const labels = ['À améliorer', 'Moyen', 'Bien', 'Très bien', 'Excellent !'];
+        document.getElementById('review-rating-badge').textContent = labels[count - 1];
+        document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+          btn.classList.toggle('text-amber-400', idx < count);
+          btn.classList.toggle('text-slate-200', idx >= count);
+        });
+      };
+
+      window.toggleReviewChip = function (btn) {
+        const isSelected = btn.classList.contains('bg-obsidian-900');
+        if (isSelected) {
+          btn.classList.remove('bg-obsidian-900', 'text-white');
+          btn.classList.add('bg-slatebg', 'text-obsidian-900');
+        } else {
+          btn.classList.add('bg-obsidian-900', 'text-white');
+          btn.classList.remove('bg-slatebg', 'text-obsidian-900');
+        }
+      };
+
+      window.publishGoogleReview = function () {
+        const selectedChips = Array.from(document.querySelectorAll('.review-chip.bg-obsidian-900')).map((el) => el.textContent);
+        const customText = document.getElementById('review-comment-input').value.trim();
+        const summary = customText || (selectedChips.length ? selectedChips.join(', ') : 'Super expérience au Comptoir !');
+
+        closeGoogleReviewModal();
+        const banner = document.getElementById('published-review-banner');
+        banner.classList.remove('hidden');
+        document.getElementById('published-review-text').textContent = `« ${summary} »`;
+        showPhoneToast('star', 'Avis Google publié ★★★★★', 'Merci pour votre retour !');
+        lucide.createIcons();
+      };
+
+      // -----------------------------------------------------------------
+      // SCREEN 4: L'ADDITION & PAIEMENT
+      // -----------------------------------------------------------------
+      function renderAdditionScreen() {
+        document.getElementById('addition-table-sub').textContent = `Table ${state.tableNumber} · N°${state.activeOrder.id}`;
+        const paidBadge = document.getElementById('bill-paid-badge');
+        paidBadge.classList.toggle('hidden', !state.activeOrder.paid);
+
+        const subtotal = getOrderSubtotal();
+        const tipAmount = subtotal * (state.tipPercent / 100);
+        const grandTotal = subtotal + tipAmount;
+
+        const linesContainer = document.getElementById('bill-lines-container');
+        linesContainer.innerHTML = state.activeOrder.items.map((entry) => {
+          const dish = state.menu.find((m) => m.id === entry.id);
+          if (!dish) return '';
+          return `
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-600">${entry.qty} × ${dish.name}</span>
+              <span class="font-extrabold text-obsidian-900">${formatEuro(dish.price * entry.qty)}</span>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('bill-tip-amount').textContent = formatEuro(tipAmount);
+        document.getElementById('bill-grand-total').textContent = formatEuro(grandTotal);
+        document.getElementById('split-count-label').textContent = `${state.splitCount} pers.`;
+
+        const splitHint = document.getElementById('split-per-person-hint');
+        if (state.splitCount > 1) {
+          splitHint.classList.remove('hidden');
+          splitHint.textContent = `Soit ${formatEuro(grandTotal / state.splitCount)} / personne`;
+        } else {
+          splitHint.classList.add('hidden');
+        }
+      }
+
+      window.setTip = function (pct) {
+        state.tipPercent = pct;
+        document.querySelectorAll('.tip-btn').forEach((btn) => {
+          const active = parseInt(btn.dataset.tip, 10) === pct;
+          btn.className = active
+            ? 'tip-btn py-1.5 rounded-xl bg-obsidian-900 text-white text-xs font-bold'
+            : 'tip-btn py-1.5 rounded-xl bg-slatebg text-obsidian-900 text-xs font-bold';
+        });
+        renderAdditionScreen();
+      };
+
+      window.changeSplit = function (delta) {
+        state.splitCount = Math.min(6, Math.max(1, state.splitCount + delta));
+        renderAdditionScreen();
+      };
+
+      window.processPayment = function (method) {
+        const subtotal = getOrderSubtotal();
+        const grandTotal = subtotal + subtotal * (state.tipPercent / 100);
+        state.activeOrder.paid = true;
+        renderAdditionScreen();
+
+        document.getElementById('payment-success-title').textContent =
+          method === 'online' ? 'Paiement réussi' : 'Demande envoyée en caisse';
+        document.getElementById('payment-success-amount').textContent =
+          method === 'online'
+            ? `${formatEuro(grandTotal)} · Merci !`
+            : `${formatEuro(grandTotal)} · Un serveur arrive avec le TPE`;
+
+        document.getElementById('payment-success-modal').classList.remove('hidden');
+        lucide.createIcons();
+      };
+
+      window.closePaymentSuccess = function () {
+        document.getElementById('payment-success-modal').classList.add('hidden');
+        navigateTo('menu');
+      };
+
+      window.closePaymentSuccessAndReview = function () {
+        document.getElementById('payment-success-modal').classList.add('hidden');
+        navigateTo('table');
+        openGoogleReviewModal();
+      };
+
+      // -----------------------------------------------------------------
+      // SCREEN 5: ESPACE GÉRANT (Live Price & Stock Sync)
+      // -----------------------------------------------------------------
+      function renderManagerScreen() {
+        document.getElementById('mgr-kpi-orders').textContent = state.managerOrdersCount;
+        document.getElementById('mgr-kpi-revenue').textContent = `${state.managerRevenue.toLocaleString('fr-FR')} €`;
+
+        const list = document.getElementById('manager-menu-list');
+        list.innerHTML = state.menu.map((item) => {
+          return `
+            <div class="bg-obsidian-900/90 border border-white/10 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${item.image}" alt="${item.name}" class="w-10 h-10 rounded-xl object-cover shrink-0 ${!item.available ? 'grayscale opacity-50' : ''}" />
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-white truncate">${item.name}</p>
+                  <p class="text-[10px] ${item.available ? 'text-slate-400' : 'text-rose-400 font-bold'} truncate">
+                    ${item.available ? item.category : 'Épuisé · masqué du menu'}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <!-- Quick Price Edit Pill (+1€ / -1€ cycle or prompt) -->
+                <button onclick="window.cycleDishPrice('${item.id}')" class="px-2.5 py-1 rounded-full bg-lime-electric/15 hover:bg-lime-electric hover:text-obsidian-900 text-lime-electric text-xs font-extrabold transition tap-scale" title="Cliquer pour ajuster le prix">
+                  ${formatEuro(item.price)}
+                </button>
+
+                <!-- Availability Toggle Switch -->
+                <button onclick="window.toggleDishAvailability('${item.id}')" class="w-10 h-5 rounded-full p-0.5 transition-colors ${item.available ? 'bg-lime-electric' : 'bg-slate-700'}" title="Basculer disponibilité">
+                  <div class="w-4 h-4 rounded-full bg-obsidian-900 transition-transform ${item.available ? 'translate-x-5' : 'translate-x-0'}"></div>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.cycleDishPrice = function (dishId) {
+        const dish = state.menu.find((m) => m.id === dishId);
+        if (!dish) return;
+        // Increment by +1,00 € (or reset if raised more than +3 €)
+        const base = initialMenu.find((m) => m.id === dishId).price;
+        dish.price = dish.price >= base + 3 ? base : dish.price + 1.00;
+
+        renderManagerScreen();
+        renderMenuItems();
+        document.getElementById('mgr-sync-text').textContent = `Prix mis à jour (${dish.name} : ${formatEuro(dish.price)})`;
+      };
+
+      window.toggleDishAvailability = function (dishId) {
+        const dish = state.menu.find((m) => m.id === dishId);
+        if (!dish) return;
+        dish.available = !dish.available;
+
+        renderManagerScreen();
+        renderMenuItems();
+        updateFloatingCartBar();
+        document.getElementById('mgr-sync-text').textContent = dish.available
+          ? `${dish.name} remis en stock`
+          : `${dish.name} marqué en rupture`;
+      };
+
+      // -----------------------------------------------------------------
+      // TABLE SWITCHER & QR MODAL
+      // -----------------------------------------------------------------
+      function syncTableDisplays() {
+        document.getElementById('island-text').textContent = `Table ${state.tableNumber}`;
+        document.getElementById('header-table-badge').textContent = `Table ${state.tableNumber}`;
+        document.getElementById('hero-table-label').textContent = `Table ${state.tableNumber}`;
+        document.getElementById('qr-modal-table-badge').textContent = `TABLE ${state.tableNumber}`;
+
+        // Render Studio Table Switcher
+        const studioBox = document.getElementById('studio-table-switcher');
+        if (studioBox) {
+          studioBox.innerHTML = tablesList.map((t) => `
+            <button onclick="window.setTableNumber('${t}')" class="py-1.5 rounded-xl text-xs font-extrabold transition ${
+              state.tableNumber === t
+                ? 'bg-obsidian-900 text-lime-electric'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+              T.${t}
+            </button>
+          `).join('');
+        }
+
+        // Render Modal Table Buttons
+        const modalBtns = document.getElementById('modal-table-buttons');
+        modalBtns.innerHTML = tablesList.map((t) => `
+          <button onclick="window.setTableNumber('${t}'); window.closeTableModal();" class="py-2 rounded-xl text-xs font-extrabold tap-scale ${
+            state.tableNumber === t
+              ? 'bg-obsidian-900 text-lime-electric'
+              : 'bg-slatebg text-obsidian-900 hover:bg-slate-200'
+          }">
+            Table ${t}
+          </button>
+        `).join('');
+      }
+
+      window.setTableNumber = function (num) {
+        state.tableNumber = num;
+        syncTableDisplays();
+        renderTableScreen();
+        showPhoneToast('qr-code', `Table ${num} sélectionnée`, `lecomptoir.fr/table-${num}`);
+      };
+
+      window.openTableModal = function () {
+        document.getElementById('table-qr-modal').classList.remove('hidden');
+      };
+      window.closeTableModal = function () {
+        document.getElementById('table-qr-modal').classList.add('hidden');
+      };
+      window.openQrGeneratorModal = function () {
+        openTableModal();
+      };
+
+      // -----------------------------------------------------------------
+      // IN-PHONE TOAST NOTIFICATION
+      // -----------------------------------------------------------------
+      window.showPhoneToast = function (iconName, title, sub) {
+        const toast = document.getElementById('phone-toast');
+        document.getElementById('phone-toast-icon').setAttribute('data-lucide', iconName);
+        document.getElementById('phone-toast-title').textContent = title;
+        document.getElementById('phone-toast-sub').textContent = sub;
+        toast.classList.remove('hidden');
+        lucide.createIcons();
+
+        clearTimeout(window._toastTimeout);
+        window._toastTimeout = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2800);
+      };
+
+      window.hidePhoneToast = function () {
+        document.getElementById('phone-toast').classList.add('hidden');
+      };
+
+      // Search Input Listener
+      document.getElementById('menu-search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderMenuItems();
+      });
+
+      // Reset Demo
+      window.resetDemo = function () {
+        state.menu = JSON.parse(JSON.stringify(initialMenu));
+        state.cart = {};
+        state.tableNumber = '05';
+        state.selectedCategory = 'Tout';
+        state.searchQuery = '';
+        state.excludedAllergens = [];
+        state.tipPercent = 0;
+        state.splitCount = 1;
+        state.activeOrder = {
+          id: 128,
+          items: [
+            { id: 'smash-burger', qty: 1 },
+            { id: 'citronnade-menthe', qty: 1 }
+          ],
+          stepIndex: 1,
+          paid: false
+        };
+        syncTableDisplays();
+        renderCategories();
+        renderMenuItems();
+        navigateTo('menu');
+        showPhoneToast('rotate-ccw', 'Démo réinitialisée', 'Prête pour un nouveau parcours');
+      };
+
+      // Live Clock in Status Bar
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('clock-display').textContent = `${hh}:${mm}`;
+      }
+      setInterval(updateClock, 15000);
+      updateClock();
+
+      // Boot Application
+      syncTableDisplays();
+      renderCategories();
+      renderMenuItems();
+      navigateTo('menu');
+    })();
+  </script>
+</body>
+</html>

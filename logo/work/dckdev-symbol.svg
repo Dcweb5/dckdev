@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 256" width="288" height="256">
+  <title>dckdev — monogramme dk</title>
+  <!-- Une seule hampe : à gauche le ventre du d, à droite les deux bras du k.
+       Grille de 4 : épaisseur 48 ; ventre extérieur r=78 centré (100,164) ; contre-poinçon r=30 ;
+       hampe 156→204 ; les deux bras du k partent de l'intérieur de la hampe pour ne laisser
+       aucun cran à la jonction. -->
+  <g fill="#000">
+    <!-- ventre du d : anneau (extérieur + contre-poinçon) -->
+    <path fill-rule="evenodd" d="
+      M22,164 A78,78 0 1 0 178,164 A78,78 0 1 0 22,164 Z
+      M70,164 A30,30 0 1 0 130,164 A30,30 0 1 0 70,164 Z"/>
+    <!-- hampe partagée -->
+    <rect x="156" y="44" width="48" height="192"/>
+    <!-- bras montant du k -->
+    <path d="M185.2,156.0 L154.8,124.0 L234.8,48.0 L265.2,80.0 Z"/>
+    <!-- jambe descendante du k -->
+    <path d="M185.2,124.0 L154.8,156.0 L234.8,232.0 L265.2,200.0 Z"/>
+  </g>
+</svg>
